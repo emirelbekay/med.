@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>مؤسسة حظ سعيد - نظام مبيعات ومخزون</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e6e9f0 0%, #dce1e8 100%);
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* رأس الموقع - تصميم كارد زجاجي */
+        .header {
+            background: linear-gradient(135deg, #2b5e3b, #1a3d25);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 20px;
+            border-radius: 32px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: "🍀";
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.1;
+            bottom: -20px;
+            left: -20px;
+            transform: rotate(-15deg);
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .shop-info {
+            font-size: 0.85rem;
+            opacity: 0.95;
+            direction: ltr;
+            background: rgba(255,255,255,0.15);
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* البطاقات */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            color: #2b5e3b;
+            border-right: 5px solid #ff9f43;
+            padding-right: 14px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* الحقول */
+        input, select, button {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 8px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.25s;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff9f43;
+            box-shadow: 0 0 0 4px rgba(255,159,67,0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff9f43, #ff7e05);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 13px;
+            width: auto;
+            margin: 4px;
+            border-radius: 40px;
+        }
+
+        /* قائمة المنتجات مع إحصائيات المخزون */
+        .product-item {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #eef2f6;
+        }
+
+        .product-info {
+            flex: 2;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .product-price {
+            color: #10b981;
+            font-weight: bold;
+            background: #d1fae5;
+            padding: 4px 12px;
+            border-radius: 40px;
+        }
+
+        .product-stats {
+            display: flex;
+            gap: 12px;
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+        }
+
+        .stats-remaining {
+            color: #059669;
+            font-weight: bold;
+        }
+
+        .stats-sold {
+            color: #ff7e05;
+            font-weight: bold;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* جدول الفواتير */
+        .invoices-scroll {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #f1f5f9, #e6edf4);
+            color: #2b5e3b;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #fef9e8;
+        }
+
+        .invoice-actions {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        /* تقرير اليوم مع إحصائيات */
+        .daily-box {
+            background: linear-gradient(145deg, #fef9e8, #fff7e6);
+            padding: 16px;
+            border-radius: 24px;
+            margin-top: 12px;
+            border-right: 4px solid #ff9f43;
+        }
+
+        .badge-total {
+            background: linear-gradient(135deg, #ff9f43, #ff7e05);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* لوحة إحصائيات عامة */
+        .inventory-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: linear-gradient(145deg, #2b5e3b, #1a3d25);
+            color: white;
+            border-radius: 20px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .summary-card span {
+            font-size: 1.6rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+            .product-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .product-actions {
+                justify-content: flex-end;
+            }
+            th, td {
+                font-size: 11px;
+                padding: 8px 4px;
+            }
+            .card h2 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-hand-sparkles"></i> مؤسسة حظ سعيد</h1>
+        <div class="shop-info"><i class="fas fa-phone-alt"></i> 26238089 - 26757522</div>
+    </div>
+
+    <!-- لوحة إحصائيات المخزون -->
+    <div class="inventory-summary" id="inventorySummary">
+        <div class="summary-card"><i class="fas fa-boxes"></i><span id="totalProductsCount">0</span>إجمالي المنتجات</div>
+        <div class="summary-card"><i class="fas fa-chart-line"></i><span id="totalItemsSold">0</span>إجمالي القطع المباعة</div>
+        <div class="summary-card"><i class="fas fa-warehouse"></i><span id="totalItemsRemaining">0</span>إجمالي المتبقي</div>
+    </div>
+
+    <!-- قسم إضافة فاتورة -->
+    <div class="card">
+        <h2><i class="fas fa-file-invoice"></i> فاتورة جديدة</h2>
+        <input type="text" id="customerName" placeholder="👤 اسم الزبون" autocomplete="off">
+        <select id="productSelect">
+            <option value="">-- اختر المنتج --</option>
+        </select>
+        <input type="number" id="quantity" placeholder="📦 الكمية" value="1" min="1">
+        <div id="selectedPriceDisplay" style="font-size:14px; color:#ff9f43; margin:8px 0; font-weight:bold;"></div>
+        <div id="stockWarning" style="font-size:13px; color:#ef4444; margin:5px 0; display:none;"></div>
+        <button onclick="addInvoice()"><i class="fas fa-save"></i> إنشاء الفاتورة</button>
+    </div>
+
+    <!-- إدارة المنتجات مع متابعة الكميات -->
+    <div class="card">
+        <h2><i class="fas fa-boxes"></i> إدارة المنتجات ومتابعة المخزون</h2>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="text" id="newProductName" placeholder="📝 اسم المنتج" style="flex:2">
+            <input type="number" id="newProductPrice" placeholder="💰 السعر (أوقية)" style="flex:1">
+            <input type="number" id="newProductStock" placeholder="📦 الكمية المتوفرة" style="flex:1" value="0" min="0">
+            <button id="addProductBtn" style="background: linear-gradient(135deg, #0f3b2c, #0a4c33); flex:0.5;"><i class="fas fa-plus-circle"></i> إضافة</button>
+        </div>
+        <div id="productsList" style="margin-top: 18px;"></div>
+    </div>
+
+    <!-- تقرير اليوم -->
+    <div class="card">
+        <h2><i class="fas fa-chart-line"></i> تقرير مبيعات اليوم</h2>
+        <button onclick="showDailyReport()" class="btn-success"><i class="fas fa-calendar-day"></i> عرض مبيعات اليوم</button>
+        <div id="dailyReportResult" class="daily-box"></div>
+    </div>
+
+    <!-- سجل الفواتير -->
+    <div class="card">
+        <h2><i class="fas fa-history"></i> المبيعات السابقة</h2>
+        <div class="invoices-scroll">
+            <table>
+                <thead>
+                    <tr><th>الزبون</th><th>المنتج</th><th>الكمية</th><th>الإجمالي</th><th>التاريخ</th><th></th></tr>
+                </thead>
+                <tbody id="invoicesList"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // بيانات المحل
+    const SHOP_NAME = "مؤسسة حظ سعيد";
+    const OWNER_PHONES = "26238089 - 26757522";
+    const CURRENCY = "أوقية";
+
+    // المنتجات: تتضمن id، name، price، stock (الكمية المتوفرة)
+    let products = [];
+    // الفواتير: تتضمن id, customer, productId, productName, price, quantity, total, date, time
+    let invoices = [];
+
+    function loadData() {
+        const savedProducts = localStorage.getItem("lucky_products_v2");
+        if(savedProducts) {
+            products = JSON.parse(savedProducts);
+        } else {
+            products = [
+                { id: 1, name: "شحن رصيد 100 أوقية", price: 100, stock: 50 },
+                { id: 2, name: "شحن رصيد 200 أوقية", price: 200, stock: 40 },
+                { id: 3, name: "كابل شحن سريع", price: 150, stock: 25 },
+                { id: 4, name: "سماعة أذن", price: 250, stock: 15 }
+            ];
+            saveProducts();
+        }
+
+        const savedInvoices = localStorage.getItem("lucky_invoices_v2");
+        if(savedInvoices) {
+            invoices = JSON.parse(savedInvoices);
+        } else {
+            invoices = [];
+        }
+
+        renderProductsList();
+        renderProductSelect();
+        renderInvoicesTable();
+        updateInventoryStats();
+    }
+
+    function saveProducts() {
+        localStorage.setItem("lucky_products_v2", JSON.stringify(products));
+        updateInventoryStats();
+    }
+
+    function saveInvoices() {
+        localStorage.setItem("lucky_invoices_v2", JSON.stringify(invoices));
+        updateInventoryStats();
+    }
+
+    // حساب إحصائيات المخزون الكلية
+    function updateInventoryStats() {
+        const totalProducts = products.length;
+        let totalSold = 0;
+        let totalRemainingStock = 0;
+        
+        // حساب إجمالي القطع المباعة من جميع الفواتير
+        invoices.forEach(inv => {
+            totalSold += inv.quantity;
+        });
+        
+        // حساب إجمالي الكمية المتبقية في المخزون
+        products.forEach(p => {
+            totalRemainingStock += p.stock;
+        });
+        
+        document.getElementById("totalProductsCount").innerText = totalProducts;
+        document.getElementById("totalItemsSold").innerText = totalSold;
+        document.getElementById("totalItemsRemaining").innerText = totalRemainingStock;
+        
+        // تحديث عرض المنتجات وإحصائياتها الفردية
+        renderProductsList();
+        renderProductSelect();
+    }
+
+    function addProduct() {
+        const name = document.getElementById("newProductName").value.trim();
+        const price = parseFloat(document.getElementById("newProductPrice").value);
+        const stock = parseInt(document.getElementById("newProductStock").value);
+        
+        if(!name || isNaN(price) || price <= 0) {
+            alert("يرجى إدخال اسم المنتج وسعر صحيح بالأوقية");
+            return;
+        }
+        if(isNaN(stock) || stock < 0) {
+            alert("يرجى إدخال كمية متوفرة صحيحة (0 أو أكثر)");
+            return;
+        }
+        
+        products.push({ id: Date.now(), name: name, price: price, stock: stock });
+        saveProducts();
+        renderProductsList();
+        renderProductSelect();
+        document.getElementById("newProductName").value = "";
+        document.getElementById("newProductPrice").value = "";
+        document.getElementById("newProductStock").value = "0";
+        alert(`✅ تمت إضافة المنتج: ${name} - السعر: ${price} ${CURRENCY} - المتوفر: ${stock}`);
+    }
+
+    function editProduct(id) {
+        const product = products.find(p => p.id === id);
+        if(!product) return;
+        const newName = prompt("تعديل اسم المنتج:", product.name);
+        if(newName && newName.trim()) product.name = newName.trim();
+        const newPrice = prompt(`تعديل السعر (${CURRENCY}):`, product.price);
+        if(newPrice && !isNaN(parseFloat(newPrice)) && parseFloat(newPrice) > 0) product.price = parseFloat(newPrice);
+        const newStock = prompt(`تعديل الكمية المتوفرة في المخزون:`, product.stock);
+        if(newStock !== null && !isNaN(parseInt(newStock)) && parseInt(newStock) >= 0) product.stock = parseInt(newStock);
+        
+        saveProducts();
+        renderProductsList();
+        renderProductSelect();
+    }
+
+    function deleteProduct(id) {
+        // التحقق هل تم بيع هذا المنتج من قبل؟
+        const usedInInvoices = invoices.some(inv => inv.productId === id);
+        if(usedInInvoices && !confirm("⚠️ هذا المنتج موجود في فواتير سابقة. حذفه سيؤثر على الإحصائيات. هل أنت متأكد؟")) return;
+        if(!confirm("⚠️ هل أنت متأكد من حذف المنتج نهائياً؟")) return;
+        
+        products = products.filter(p => p.id !== id);
+        saveProducts();
+        renderProductsList();
+        renderProductSelect();
+    }
+
+    function renderProductsList() {
+        const container = document.getElementById("productsList");
+        if(!container) return;
+        if(products.length === 0) {
+            container.innerHTML = "<p style='color:gray; text-align:center;'><i class='fas fa-box-open'></i> لا توجد منتجات، أضف منتجاً أولاً</p>";
+            return;
+        }
+        
+        container.innerHTML = "";
+        products.forEach(prod => {
+            // حساب عدد مرات بيع هذا المنتج والكمية المباعة منه
+            let soldQuantity = 0;
+            invoices.forEach(inv => {
+                if(inv.productId === prod.id) {
+                    soldQuantity += inv.quantity;
+                }
+            });
+            const remaining = prod.stock;
+            const totalAfterSales = remaining; // الكمية المتبقية الفعلية بعد المبيعات (تكون حسب آخر تحديث للمخزون)
+            
+            const div = document.createElement("div");
+            div.className = "product-item";
+            div.innerHTML = `
+                <div class="product-info">
+                    <i class="fas fa-tag"></i> ${prod.name}
+                    <div class="product-stats">
+                        <span><i class="fas fa-warehouse"></i> المتوفر: <span class="stats-remaining">${remaining}</span></span>
+                        <span><i class="fas fa-chart-simple"></i> تم بيعه: <span class="stats-sold">${soldQuantity}</span></span>
+                        <span><i class="fas fa-calculator"></i> المتبقي للمبيع: <span class="stats-remaining">${Math.max(0, remaining)}</span></span>
+                    </div>
+                </div>
+                <div class="product-price">${prod.price} ${CURRENCY}</div>
+                <div class="product-actions">
+                    <button class="btn-sm btn-warning" onclick="editProduct(${prod.id})"><i class="fas fa-edit"></i> تعديل</button>
+                    <button class="btn-sm btn-danger" onclick="deleteProduct(${prod.id})"><i class="fas fa-trash"></i> حذف</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function renderProductSelect() {
+        const select = document.getElementById("productSelect");
+        if(!select) return;
+        select.innerHTML = '<option value="">-- اختر المنتج --</option>';
+        products.forEach(prod => {
+            const option = document.createElement("option");
+            option.value = prod.id;
+            option.textContent = `${prod.name} - ${prod.price} ${CURRENCY} (المتبقي: ${prod.stock})`;
+            option.setAttribute("data-price", prod.price);
+            option.setAttribute("data-stock", prod.stock);
+            select.appendChild(option);
+        });
+        select.onchange = function() {
+            const selectedOption = select.options[select.selectedIndex];
+            if(selectedOption && selectedOption.value) {
+                const price = selectedOption.getAttribute("data-price");
+                const stock = selectedOption.getAttribute("data-stock");
+                document.getElementById("selectedPriceDisplay").innerHTML = `<i class="fas fa-money-bill-wave"></i> سعر الوحدة: ${price} ${CURRENCY} | المتوفر: ${stock}`;
+                const warningDiv = document.getElementById("stockWarning");
+                if(parseInt(stock) <= 0) {
+                    warningDiv.style.display = "block";
+                    warningDiv.innerHTML = "⚠️ تنبيه: هذا المنتج غير متوفر حالياً في المخزون!";
+                } else {
+                    warningDiv.style.display = "none";
+                }
+            } else {
+                document.getElementById("selectedPriceDisplay").innerHTML = "";
+                document.getElementById("stockWarning").style.display = "none";
+            }
+        };
+    }
+
+    function addInvoice() {
+        const customer = document.getElementById("customerName").value.trim();
+        const productId = document.getElementById("productSelect").value;
+        const quantity = parseInt(document.getElementById("quantity").value);
+
+        if(!customer) { alert("يرجى إدخال اسم الزبون"); return; }
+        if(!productId) { alert("يرجى اختيار منتج"); return; }
+        if(isNaN(quantity) || quantity <= 0) { alert("الكمية يجب أن تكون رقماً موجباً"); return; }
+
+        const product = products.find(p => p.id == productId);
+        if(!product) { alert("المنتج غير موجود"); return; }
+        
+        // التحقق من توفر الكمية في المخزون
+        if(product.stock < quantity) {
+            alert(`❌ الكمية المطلوبة (${quantity}) أكبر من المتوفر في المخزون (${product.stock})`);
+            return;
+        }
+
+        const total = product.price * quantity;
+        const now = new Date();
+        const dateStr = now.toISOString().slice(0,10);
+        const timeStr = now.toLocaleTimeString('ar-EG');
+
+        // خصم الكمية من المخزون
+        product.stock -= quantity;
+        saveProducts();
+
+        const invoice = {
+            id: Date.now(),
+            customer: customer,
+            productId: product.id,
+            productName: product.name,
+            price: product.price,
+            quantity: quantity,
+            total: total,
+            date: dateStr,
+            time: timeStr
+        };
+        invoices.unshift(invoice);
+        saveInvoices();
+        renderProductsList();
+        renderProductSelect();
+        renderInvoicesTable();
+        updateInventoryStats();
+        
+        document.getElementById("customerName").value = "";
+        document.getElementById("productSelect").value = "";
+        document.getElementById("quantity").value = "1";
+        document.getElementById("selectedPriceDisplay").innerHTML = "";
+        document.getElementById("stockWarning").style.display = "none";
+        alert(`✅ فاتورة للزبون ${customer}\nالمبلغ الإجمالي: ${total} ${CURRENCY}\nالمتبقي من المنتج: ${product.stock}`);
+        showDailyReport();
+    }
+
+    function deleteInvoice(id) {
+        const invoiceToDelete = invoices.find(inv => inv.id === id);
+        if(!invoiceToDelete) return;
+        
+        if(confirm("حذف الفاتورة سيؤدي إلى إعادة الكمية إلى المخزون. هل أنت متأكد؟")) {
+            // إعادة الكمية إلى المخزون
+            const product = products.find(p => p.id === invoiceToDelete.productId);
+            if(product) {
+                product.stock += invoiceToDelete.quantity;
+                saveProducts();
+            }
+            invoices = invoices.filter(inv => inv.id !== id);
+            saveInvoices();
+            renderProductsList();
+            renderProductSelect();
+            renderInvoicesTable();
+            updateInventoryStats();
+            showDailyReport();
+        }
+    }
+
+    function printInvoice(inv) {
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html dir="rtl">
+            <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>فاتورة ${SHOP_NAME}</title>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+            <style>
+                body { font-family: 'Tajawal', sans-serif; padding: 20px; margin:0; background:#f5f5f5; }
+                .invoice { max-width: 380px; margin: auto; background: white; border-radius: 32px; padding: 24px; box-shadow: 0 20px 35px rgba(0,0,0,0.1); }
+                .shop-name { font-size: 1.8rem; text-align: center; font-weight: bold; color: #2b5e3b; }
+                .phones { text-align: center; color: #666; margin: 10px 0; }
+                .row { display: flex; justify-content: space-between; margin: 12px 0; border-bottom: 1px dashed #ddd; padding-bottom: 8px; }
+                .total { background: linear-gradient(135deg, #ff9f43, #ff7e05); color: white; text-align: center; border-radius: 40px; padding: 12px; margin-top: 20px; font-weight: bold; font-size: 1.3rem; }
+                hr { margin: 15px 0; border: none; border-top: 2px solid #eee; }
+                .footer { text-align: center; margin-top: 20px; color: #888; font-size: 12px; }
+            </style>
+            </head>
+            <body>
+            <div class="invoice">
+                <div class="shop-name"><i class="fas fa-hand-sparkles"></i> ${SHOP_NAME}</div>
+                <div class="phones"><i class="fas fa-phone"></i> ${OWNER_PHONES}</div>
+                <hr>
+                <div class="row"><strong>👤 الزبون:</strong> <span>${inv.customer}</span></div>
+                <div class="row"><strong>📦 المنتج:</strong> <span>${inv.productName}</span></div>
+                <div class="row"><strong>🔢 الكمية:</strong> <span>${inv.quantity}</span></div>
+                <div class="row"><strong>💰 سعر الوحدة:</strong> <span>${inv.price} ${CURRENCY}</span></div>
+                <div class="row"><strong>💵 الإجمالي:</strong> <span>${inv.total} ${CURRENCY}</span></div>
+                <div class="row"><strong>📅 التاريخ:</strong> <span>${inv.date} ${inv.time}</span></div>
+                <div class="total">المبلغ المستحق: ${inv.total} ${CURRENCY}</div>
+                <div class="footer">🍀 شكراً لثقتكم - مؤسسة حظ سعيد</div>
+            </div>
+            <script>window.print(); setTimeout(()=>window.close(), 800);<\/script>
+            </body>
+            </html>
+        `);
+    }
+
+    function renderInvoicesTable() {
+        const tbody = document.getElementById("invoicesList");
+        if(!tbody) return;
+        if(invoices.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='6' style='text-align:center'><i class='fas fa-receipt'></i> لا توجد فواتير</td></tr>";
+            return;
+        }
+        tbody.innerHTML = "";
+        invoices.forEach(inv => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = inv.customer;
+            row.insertCell(1).innerText = inv.productName;
+            row.insertCell(2).innerText = inv.quantity;
+            row.insertCell(3).innerHTML = `<strong>${inv.total} ${CURRENCY}</strong>`;
+            row.insertCell(4).innerText = inv.date;
+            const cellActions = row.insertCell(5);
+            cellActions.className = "invoice-actions";
+            const printBtn = document.createElement("button");
+            printBtn.innerHTML = "<i class='fas fa-print'></i>";
+            printBtn.className = "btn-sm";
+            printBtn.style.background = "#17a2b8";
+            printBtn.onclick = () => printInvoice(inv);
+            const delBtn = document.createElement("button");
+            delBtn.innerHTML = "<i class='fas fa-trash'></i>";
+            delBtn.className = "btn-sm btn-danger";
+            delBtn.onclick = () => deleteInvoice(inv.id);
+            cellActions.appendChild(printBtn);
+            cellActions.appendChild(delBtn);
+        });
+    }
+
+    function showDailyReport() {
+        const today = new Date().toISOString().slice(0,10);
+        const todayInv = invoices.filter(i => i.date === today);
+        const container = document.getElementById("dailyReportResult");
+        if(todayInv.length === 0) {
+            container.innerHTML = "<i class='fas fa-info-circle'></i> لا توجد مبيعات اليوم";
+            return;
+        }
+        let total = 0;
+        let html = `<strong><i class="fas fa-chart-simple"></i> مبيعات ${today}:</strong><ul style="margin-right:20px; margin-top:10px;">`;
+        todayInv.forEach(inv => {
+            total += inv.total;
+            html += `<li><i class="fas fa-user"></i> ${inv.customer} - ${inv.productName} (${inv.quantity}) = <strong>${inv.total} ${CURRENCY}</strong></li>`;
+        });
+        html += `</ul><div class="badge-total"><i class="fas fa-coins"></i> الإجمالي: ${total} ${CURRENCY}</div>`;
+        container.innerHTML = html;
+    }
+
+    document.getElementById("addProductBtn").onclick = addProduct;
+    window.showDailyReport = showDailyReport;
+    window.addInvoice = addInvoice;
+    window.deleteInvoice = deleteInvoice;
+    window.printInvoice = printInvoice;
+    window.editProduct = editProduct;
+    window.deleteProduct = deleteProduct;
+
+    loadData();
+    window.onload = () => {
+        showDailyReport();
+        updateInventoryStats();
+    };
+</script>
+</body>
+</html>
